@@ -23,14 +23,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 app.include_router(auth.router)
 app.include_router(sintomas.router)
 app.include_router(artigos.router)
@@ -57,4 +49,26 @@ def health():
     return {
         "status": "online"
     }
+
+
+app = CORSMiddleware(
+    app=app,
+    allow_origins=[
+        "https://preview.flutlab.io",
+    ],
+    allow_credentials=False,
+    allow_methods=[
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "OPTIONS",
+    ],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "Accept",
+    ],
+)
 
