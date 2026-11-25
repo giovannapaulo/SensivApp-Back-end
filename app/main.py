@@ -17,22 +17,19 @@ from app.routers import (
     sensibilidades
 )
 
-
 app = FastAPI(
     title="SensivApp API",
     description="API do aplicativo SensivApp",
     version="1.0.0"
 )
 
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )
-
 
 app.include_router(auth.router)
 app.include_router(sintomas.router)
@@ -60,3 +57,4 @@ def health():
     return {
         "status": "online"
     }
+
