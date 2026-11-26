@@ -1,4 +1,6 @@
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -17,6 +19,8 @@ from app.services.seguranca import (
     obter_usuario_logado
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
@@ -87,6 +91,11 @@ def cadastrar(dados: CadastroSchema, db: Session = Depends(get_db)):
 
     except Exception:
         db.rollback()
+
+        logger.exception(
+            "ERRO AO REALIZAR CADASTRO DE USUARIO"
+        )
+
         raise HTTPException(
             status_code=500,
             detail="Não foi possível realizar o cadastro."
@@ -129,3 +138,4 @@ def meu_perfil(
     usuario: Usuario = Depends(obter_usuario_logado)
 ):
     return usuario
+
