@@ -10,7 +10,8 @@ from app.schemas.auth import (
     CadastroSchema,
     LoginSchema,
     LoginResposta,
-    UsuarioResposta
+    UsuarioResposta,
+    FotoUsuarioSchema
 )
 from app.services.seguranca import (
     gerar_hash_senha,
@@ -18,7 +19,6 @@ from app.services.seguranca import (
     criar_token,
     obter_usuario_logado
 )
-
 
 logger = logging.getLogger(__name__)
 
@@ -92,9 +92,7 @@ def cadastrar(dados: CadastroSchema, db: Session = Depends(get_db)):
     except Exception:
         db.rollback()
 
-        logger.exception(
-            "ERRO AO REALIZAR CADASTRO DE USUARIO"
-        )
+        logger.exception("ERRO AO REALIZAR CADASTRO DE USUARIO")
 
         raise HTTPException(
             status_code=500,
@@ -138,4 +136,40 @@ def meu_perfil(
     usuario: Usuario = Depends(obter_usuario_logado)
 ):
     return usuario
+
+
+@router.patch("/me/foto", response_model=UsuarioResposta)
+def atualizar_foto(
+    dados: FotoUsuarioSchema,
+    usuario_logado: Usuario = Depends(obter_usuario_logado),
+    db: Session = Depends(get_db)
+):
+    usuario = db.query(Usuario).filter(
+        Usuario.id_usuario == usuario_logado.id_usuario
+    ).first()
+
+    if not usuario:
+        raise HTTPException(
+            status_code=404,
+            detail="Usuário não encontrado."
+        )
+
+    try:
+        usuario.url_foto = dados.url_foto
+
+        db.commit()
+        db.refresh(usuario)
+
+        return usuario
+
+    except Exception:
+        db.rollback()
+
+        logger.exception("ERRO AO ATUALIZAR FOTO DO USUARIO")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Não foi possível atualizar a foto."
+        )
+
 
