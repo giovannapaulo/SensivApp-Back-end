@@ -30,6 +30,9 @@ class UsuarioResposta(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class FotoUsuarioSchema(BaseModel):
+    url_foto: Optional[str] = None
+
 
 class LoginResposta(BaseModel):
     access_token: str
