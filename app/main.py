@@ -54,7 +54,8 @@ def health():
 app = CORSMiddleware(
     app=app,
     allow_origins=[
-        "https://preview.flutlab.io",
+         "https://preview.flutlab.io",
+         "https://sensivapp.vercel.app",
     ],
     allow_credentials=False,
     allow_methods=[
